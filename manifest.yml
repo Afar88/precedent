@@ -1,0 +1,111 @@
+modules:
+  jira:globalPage:
+    - key: jira-global-page
+      resource: main-ui-kit/entry
+      resolver:
+        function: resolver
+      render: native
+      title: Precedent — Decision Log
+  jira:issuePanel:
+    - key: jira-issue-panel
+      resource: main-ui-kit/entry-2
+      resolver:
+        function: resolver-2
+      render: native
+      title: Precedents
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  trigger:
+    - key: comment-capture
+      function: comment-trigger
+      events:
+        - avi:jira:commented:issue
+  action:
+    - key: search-precedents
+      name: Search precedents
+      function: fn-search-precedents
+      actionVerb: GET
+      description: |
+        Searches the team's recorded decisions for precedents relevant to a question:
+        what was decided, where, when, whether affirmative or a rejection, and whether
+        the decision has since been contradicted. Read-only.
+      inputs:
+        query:
+          title: Question or topic
+          type: string
+          required: true
+          description: "A natural-language question or topic, e.g. 'why did we decide Okta?'"
+    - key: list-conflicts
+      name: List decision conflicts
+      function: fn-list-conflicts
+      actionVerb: GET
+      description: |
+        Lists recorded decisions that are in conflict — pairs of decisions sharing
+        context but taking opposite stances. Read-only.
+  rovo:skill:
+    - key: precedent-lookup
+      source:
+        dir: skills/precedent-lookup
+      dependencies:
+        tools:
+          - search-precedents
+          - list-conflicts
+  rovo:agent:
+    - key: precedent-agent
+      name: Precedent Agent
+      description: Answers "why did we decide this?" with the team's actual recorded decisions, citations, and conflict warnings.
+      prompt: resource:agent-prompt;precedent-agent.txt
+      conversationStarters:
+        - Why did we decide this?
+        - Was this already decided?
+        - Which of our decisions are in conflict?
+      actions:
+        - search-precedents
+        - list-conflicts
+      skills:
+        - precedent-lookup
+  rovo:mcp:
+    - key: precedent-mcp
+      name: Precedent MCP
+      tools:
+        - search-precedents
+        - list-conflicts
+  function:
+    - key: resolver
+      handler: jira-global-page.handler
+    - key: resolver-2
+      handler: jira-issue-panel.handler
+    - key: comment-trigger
+      handler: trigger.handleComment
+    - key: fn-search-precedents
+      handler: actions.searchPrecedents
+    - key: fn-list-conflicts
+      handler: actions.listConflicts
+resources:
+  - key: main-ui-kit
+    path: src/frontend/main-ui-kit
+    entry:
+      entry: jira-global-page.jsx
+      entry-2: jira-issue-panel.jsx
+  - key: agent-prompt
+    path: prompts
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - write:jira-work
+  content:
+    styles:
+      - unsafe-inline
+app:
+  runtime:
+    name: nodejs26.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/efd7f868-bd88-4828-a004-3e64de74ef03
+  rovo:
+    tag: precede
+    description: Team decision memory — precedent search and conflict detection
+    keywords:
+      - decisions
+      - precedent
+      - memory
