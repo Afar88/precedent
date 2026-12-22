@@ -42,6 +42,17 @@ Detection is **deterministic by design** — a rule engine over decision-languag
 - `src/frontend/log.jsx` — global decision log page
 - `manifest.yml` — Forge modules: issue panel, global page, trigger, webtrigger, rovo agent
 
+## Try it in 3 minutes (judges)
+
+1. **Install** — open the [installation link](https://developer.atlassian.com/console/install/efd7f868-bd88-4828-a004-3e64de74ef03?product=jira) and install Precedent on your Jira Cloud site (standard Forge install, admin approval).
+2. **Capture** — on any issue, comment e.g. *"we decided to go with PostgreSQL for the billing service"*. Within seconds the decision is captured automatically — open the issue's **Precedents panel** to see it recorded with an affirmative polarity badge.
+3. **Contradict** — on a *different* issue, comment e.g. *"we decided against PostgreSQL — going with MySQL instead"*. Precedent posts a **conflict alarm** comment citing the original decision, its issue key, polarity, and the shared context keywords.
+4. **Audit** — open **Precedent — Decision Log** from the Jira Apps menu: the team-wide searchable memory of every captured decision, conflicts flagged.
+5. **Ask** — in Rovo chat, ask the Precedent agent *"why did we decide this?"* or *"which of our decisions are in conflict?"* — it answers with cited precedents.
+6. **Agent access** — the same `search_precedents` / `list_conflicts` tools are exposed via `rovo:mcp`, so any MCP-compatible agent can query the decision memory.
+
+No credentials or external setup needed: everything runs inside Atlassian Forge — storage, compute, and AI surfaces included. Nothing leaves the tenant.
+
 ## Development
 
 ```
